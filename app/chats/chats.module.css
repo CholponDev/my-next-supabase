@@ -303,7 +303,25 @@
 .chatPlaceholder p {
   color: #6b7280;
 }
+.message{
+  max-width: 60%;
+  padding: 10px 14px;
+  margin: 6px 0;border-radius: 12px;
+  word-break: break-word;
+}
 
+.sent{
+  margin-left: auto;
+  background: #2563eb;
+  color: white;
+  text-align: right;
+
+  .received{
+    margin-right: auto;
+    background: #f3f4f6;
+    color: #111827;
+  }
+}
 .fakeForm {
   margin-top: auto;
   padding-top: 30px;

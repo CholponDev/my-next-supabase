@@ -4,6 +4,10 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "../../../lib/supabase/server";
 import styles from "../chats.module.css";
 
+import MessageForm from "./MessageForm";
+
+import MessagesList from "./MessagesList";
+
 export default async function ContactChatPage({ params }) {
   const { userId } = await params;
 
@@ -42,6 +46,24 @@ export default async function ContactChatPage({ params }) {
 
   const firstLetter = contactName.charAt(0).toUpperCase();
 
+  const { data: messages, error } =
+        await supabase
+        
+        .from ("messages")
+
+        .select ("*")
+
+        .or(
+          `and(sender_id.eq.${currentUserId},receiver_id.eq.${userId}),and(sender_id.eq.${userId},receiver_id.eq.${currentUserId})`
+        )
+
+        .order ("created_at",{
+          ascending: true,
+        })
+        console.log("messages:", messages);
+console.log("error:", error);
+        
+
   return (
     <section className={styles.contactPage}>
       <Link href="/chats" className={styles.backLink}>
@@ -54,7 +76,7 @@ export default async function ContactChatPage({ params }) {
         </div>
 
         <div>
-          <span>Чат с пользователем</span>
+          <span>Чат с пользователем</span> 
           <h1>{contactName}</h1>
         </div>
       </div>
@@ -62,22 +84,21 @@ export default async function ContactChatPage({ params }) {
       <div className={styles.chatPlaceholder}>
         <h2>Сообщений пока нет</h2>
 
-        <p>
-          В следующем уроке здесь появятся настоящие сообщения.
-        </p>
+          
 
-        <div className={styles.fakeForm}>
-          <input
-            type="text"
-            placeholder="Введите сообщение..."
-            disabled
-          />
+        <MessagesList
+  currentUserId={currentUserId}
+  receiverId={userId}
+/>
 
-          <button type="button" disabled>
-            Отправить
-          </button>
-        </div>
+       <MessageForm
+         currentUserId={currentUserId}
+         receiverId={userId}
+       />
       </div>
+
+
+      
     </section>
   );
 }
